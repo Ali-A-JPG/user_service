@@ -7,6 +7,11 @@ import jakarta.persistence.Table;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import java.time.LocalDate;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.OneToMany;
+import java.util.ArrayList;
+import java.util.List;
+
 
 @Entity
 @Table( name = "users")
@@ -27,6 +32,15 @@ public class UserEntity extends AuditableEntity {
     private String email;
   @Column (name = "active", nullable = false)
     private Boolean active = true;
+  @OneToMany(
+            mappedBy = "user",
+            cascade = {
+                    CascadeType.PERSIST,
+                    CascadeType.MERGE,
+                    CascadeType.REMOVE
+            }
+    )
+  private List<PaymentCardEntity> cards = new ArrayList<>();
 
   protected UserEntity() {}
 
@@ -35,6 +49,30 @@ public class UserEntity extends AuditableEntity {
         this.surname = surname;
         this.birthDate = birthDate;
         this.email = email;
+    }
+
+    public void setSurname(String surname) {
+        this.surname = surname;
+    }
+
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public List<PaymentCardEntity> getCards() {
+        return List.copyOf(cards);
+    }
+
+    public PaymentCardEntity addCard(String number, String holder,
+                                     LocalDate expirationDate) {
+        PaymentCardEntity card = new PaymentCardEntity(
+                this, number, holder, expirationDate);
+        cards.add(card);
+        return card;
     }
 
     public Long getId() {
